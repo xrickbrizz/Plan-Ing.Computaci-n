@@ -1,548 +1,148 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Plan de Estudios - Ingeniería en Computación</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economía · Cuestionario interactivo</title>
 <style>
-  :root{
-    --bg1:#000000;
-    --bg2:#111111;
-    --accent:#d4af37; /* dorado elegante */
-    --card:#0f1216;
-    --muted:#9aa6b2;
-    --glass: rgba(255,255,255,0.03);
-    --shadow: 0 8px 30px rgba(2,6,23,0.7);
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;
-    min-height:100%;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background:
-      radial-gradient(800px 400px at 10% 5%, rgba(212,175,55,0.04), transparent 20%),
-      linear-gradient(135deg, var(--bg1), var(--bg2));
-    color: #e6eef6;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:1rem;
-    padding:1rem;
-  }
-
-  header{
-    width:100%;
-    max-width:1600px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:1rem;
-  }
-  h1{
-    margin:0;
-    font-size:1.35rem;
-    color:var(--accent);
-    text-shadow:0 0 12px rgba(212,175,55,0.20);
-  }
-
-  .top-controls{
-    display:flex;
-    gap:0.6rem;
-    align-items:center;
-  }
-  .btn{
-    background:var(--glass);
-    color:var(--muted);
-    border:1px solid rgba(255,255,255,0.04);
-    padding:0.45rem 0.7rem;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:600;
-    transition:transform .12s, background .12s;
-  }
-  .btn:hover{ transform:translateY(-2px); background:rgba(255,255,255,0.04); }
-
-  /* GRID 3x4 (PC) */
-  .grid-wrap{
-    width:100%;
-    max-width:1600px;
-    display:grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap:1rem;
-  }
-
-  .cell{
-    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
-    border-radius:14px;
-    padding:0.9rem;
-    min-height:320px;
-    box-shadow: var(--shadow);
-    border:1px solid rgba(255,255,255,0.03);
-    display:flex;
-    flex-direction:column;
-  }
-
-  .cell h2{
-    margin:0 0 .6rem 0;
-    color:var(--accent);
-    font-size:1rem;
-    text-align:center;
-    padding-bottom:0.35rem;
-    border-bottom:2px solid rgba(212,175,55,0.10);
-  }
-
-  .subjects{
-    display:flex;
-    flex-direction:column;
-    gap:0.35rem;
-    margin-top:0.45rem;
-    overflow:auto;
-    padding-right:6px;
-  }
-
-  .subject{
-    background:rgba(255,255,255,0.02);
-    padding:0.55rem;
-    border-radius:10px;
-    font-weight:700;
-    font-size:0.92rem;
-    text-align:center;
-    cursor:pointer;
-    transition: transform .12s, background .18s;
-    color: #d9e6f2;
-    user-select:none;
-  }
-  .subject:hover{ transform:translateY(-4px); background:rgba(255,255,255,0.03); }
-
-  .subject.locked{
-    cursor:not-allowed;
-    opacity:0.62;
-    transform:none;
-    background:rgba(255,255,255,0.015);
-    color: #8a96a1;
-  }
-
-  /* State classes */
-  .promocion{ background:#2e7d32 !important; color:#fff; }
-  .regular{ background:#fdd835 !important; color:#111; }
-  .libre{ background:#d32f2f !important; color:#fff; }
-  .curso{ background:#0288d1 !important; color:#fff; }
-
-  /* Scrollbar small */
-  .subjects::-webkit-scrollbar{ width:8px }
-  .subjects::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.04); border-radius:8px }
-
-  /* STATISTICS PANEL */
-  .stats{
-    display:flex;
-    flex-direction:column;
-    gap:0.8rem;
-    align-items:stretch;
-    justify-content:flex-start;
-  }
-  .stat-row{ display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-  .stat-card{
-    background: rgba(255,255,255,0.02);
-    padding:0.6rem;
-    border-radius:10px;
-    flex:1;
-    text-align:center;
-    min-width:0;
-  }
-  .stat-card strong{ display:block; font-size:1.05rem; color:#fff; }
-  .stat-label{ color:var(--muted); font-size:0.85rem; margin-top:0.3rem; }
-
-  /* Progress bar */
-  .progress-wrap{
-    background: rgba(255,255,255,0.03);
-    border-radius:12px;
-    padding:0.5rem;
-  }
-  .progress{
-    height:18px;
-    background:rgba(0,0,0,0.25);
-    border-radius:12px;
-    overflow:hidden;
-  }
-  .progress > .fill{
-    height:100%;
-    width:0%;
-    background: linear-gradient(90deg, rgba(212,175,55,0.95), rgba(212,175,55,0.7));
-    border-radius:12px;
-    transition: width .6s ease-in-out;
-  }
-  .progress-caption{ display:flex; justify-content:space-between; font-size:0.85rem; color:var(--muted); margin-top:0.35rem; }
-
-  footer{
-    width:100%;
-    max-width:1600px;
-    display:flex;
-    justify-content:flex-end;
-    gap:0.8rem;
-  }
-
-  /* Responsive adjustments */
-  @media (max-width:1200px){
-    .grid-wrap{ grid-template-columns: repeat(2, 1fr); }
-    .cell{ min-height:260px }
-  }
-  @media (max-width:900px){
-    header{ padding:0 .5rem; gap:0.4rem; align-items:flex-start; flex-direction:column; }
-    .grid-wrap{ grid-template-columns:1fr; width:100%; }
-    .cell{ min-height:auto; padding:0.7rem }
-  }
-
-  .small{ font-size:0.84rem; color:var(--muted); }
-  .center{ text-align:center }
-  .kbd{ background:rgba(255,255,255,0.03); padding:2px 6px; border-radius:6px; font-weight:700; font-size:0.82rem; color:var(--muted) }
+:root{--bg:#f4f7fb;--card:#fff;--text:#18212f;--muted:#667085;--line:#e3e8ef;--accent:#155eef;--accent-soft:#eef4ff;--good:#067647;--good-bg:#ecfdf3;--bad:#b42318;--bad-bg:#fff1f0;--shadow:0 16px 40px rgba(16,24,40,.08);--radius:20px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+button,input,select{font:inherit}.app{min-height:100vh;padding:28px 16px 44px}.wrap{max-width:980px;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.brand{font-weight:800;letter-spacing:-.02em}.pill{font-size:.82rem;color:var(--muted);background:#fff;border:1px solid var(--line);padding:7px 10px;border-radius:999px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}.hero{padding:36px}.hero h1{margin:0 0 10px;font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.04em}.hero p{margin:0;color:var(--muted);max-width:700px}.controls{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;margin-top:26px}.field label{display:block;font-size:.9rem;font-weight:700;margin-bottom:8px}.field select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;background:var(--accent);color:#fff;transition:.18s}.btn:hover{filter:brightness(.96);transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}.topic-counts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}.count{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfcfe}.count strong{display:block;font-size:1.25rem}.count span{font-size:.78rem;color:var(--muted)}
+.hidden{display:none!important}.practice-head{margin-bottom:18px}.progress-row{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:.9rem;color:var(--muted);margin-bottom:8px}.progress{height:8px;background:#e9eef5;border-radius:999px;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0;transition:.25s}.q-card{padding:26px}.meta{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.topic-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:800;border-radius:999px}.kind{font-size:.8rem;color:var(--muted)}.q-title{font-size:1.22rem;font-weight:800;line-height:1.45;margin:10px 0 16px;white-space:pre-wrap}.source{font-size:.76rem;color:var(--muted);margin-top:8px}.option-list{display:grid;gap:10px;margin:18px 0}.option{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:.15s}.option:hover{border-color:#b5c3d7;background:#fbfdff}.option input{margin-top:4px;accent-color:var(--accent)}.option span{flex:1}.answer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0}.num-field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}.num-field input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px}.visual{margin:16px 0;padding:14px;background:#fbfcfe;border:1px solid var(--line);border-radius:14px;overflow:auto}.data-table{border-collapse:collapse;width:100%;min-width:540px;font-size:.92rem}.data-table th,.data-table td{border:1px solid #d7dde7;padding:8px;text-align:center}.data-table th{background:#f3f6fa}.svg-wrap{display:flex;justify-content:center}.svg-wrap svg{max-width:100%;height:auto}.feedback{margin-top:18px;border-radius:16px;padding:16px;border:1px solid}.feedback.good{background:var(--good-bg);border-color:#abefc6;color:var(--good)}.feedback.bad{background:var(--bad-bg);border-color:#fecdca;color:var(--bad)}.feedback strong{display:block;margin-bottom:6px}.feedback .explain{color:var(--text);margin-top:8px}.correct-answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.75);color:var(--text);font-size:.9rem}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:18px}.summary{text-align:center}.score{font-size:4rem;font-weight:900;letter-spacing:-.06em;margin:10px 0}.summary .big{font-weight:800}.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0;text-align:left}.stat{padding:16px;border:1px solid var(--line);border-radius:14px}.stat strong{display:block;font-size:1.4rem}.stat span{color:var(--muted);font-size:.84rem}.review{margin-top:22px;display:grid;gap:10px;text-align:left}.review-item{padding:14px;border:1px solid var(--line);border-radius:14px}.review-item.good{border-left:5px solid var(--good)}.review-item.bad{border-left:5px solid var(--bad)}.review-item strong{display:block}.note{margin-top:10px;font-size:.82rem;color:var(--muted);padding:10px 12px;border-radius:10px;background:#f8fafc}.footer-note{font-size:.8rem;color:var(--muted);margin-top:18px;text-align:center}
+@media(max-width:720px){.card,.hero{padding:20px}.controls{grid-template-columns:1fr}.topic-counts{grid-template-columns:repeat(2,1fr)}.answer-grid,.breakdown{grid-template-columns:1fr}.actions{flex-direction:column}.actions .btn{width:100%}.q-title{font-size:1.08rem}.app{padding:18px 10px 28px}}
 </style>
 </head>
 <body>
+<div class="app"><div class="wrap">
+  <div class="topbar"><div class="brand">Economía · Primer Parcial</div><div class="pill" id="modePill">Banco histórico + parcial 2024</div></div>
 
-<header>
-  <h1>Plan de Estudios - Ingeniería en Computación</h1>
-  <div class="top-controls">
-    <button class="btn" id="btn-reset">Reiniciar malla</button>
-  </div>
-</header>
+  <section id="startScreen" class="card hero">
+    <h1>Cuestionario interactivo</h1>
+    <p>Banco organizado por tema y en el orden de recopilación. Las preguntas no se mezclan. Las numéricas usan tolerancia y las de múltiples respuestas requieren la selección exacta.</p>
+    <div class="controls">
+      <div class="field"><label for="topicFilter">Tema para practicar</label><select id="topicFilter"></select></div>
+      <button class="btn" id="startBtn">Comenzar práctica</button>
+    </div>
+    <div class="topic-counts" id="topicCounts"></div>
+    <div class="footer-note">Se incorporaron también las dos preguntas adicionales que pediste conservar por precaución.</div>
+  </section>
 
-<!-- GRID -->
-<main class="grid-wrap" id="gridWrap">
-  <!-- Cells se generan desde JS -->
-</main>
+  <section id="practiceScreen" class="hidden">
+    <div class="practice-head">
+      <div class="progress-row"><span id="progressText"></span><span id="scoreLive"></span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+    <div class="card q-card">
+      <div class="meta"><span class="topic-tag" id="qTopic"></span><span class="kind" id="qKind"></span></div>
+      <div class="source" id="qSource"></div>
+      <div class="q-title" id="qText"></div>
+      <div id="qVisual"></div>
+      <div id="answerArea"></div>
+      <div id="feedbackArea"></div>
+      <div class="actions"><button class="btn secondary" id="quitBtn">Salir</button><button class="btn" id="checkBtn">Comprobar respuesta</button><button class="btn hidden" id="nextBtn">Siguiente</button></div>
+    </div>
+  </section>
 
-<footer>
-  <div class="small">Diseño responsive • Vista PC: 3x4 • Mobile: columna única</div>
-</footer>
-
-<!-- MENU flotante -->
-<div id="menu" style="display:none; position:fixed; z-index:9999;" class="menu-box"></div>
+  <section id="summaryScreen" class="card summary hidden">
+    <div class="pill">Práctica terminada</div>
+    <h2 id="summaryTitle">Resultado</h2><div class="score" id="finalScore">0</div><div class="big" id="summaryLine"></div>
+    <div class="breakdown"><div class="stat"><strong id="okCount">0</strong><span>Correctas</span></div><div class="stat"><strong id="badCount">0</strong><span>Incorrectas</span></div></div>
+    <div class="review" id="reviewList"></div>
+    <div class="actions"><button class="btn" id="restartBtn">Nueva práctica</button></div>
+  </section>
+</div></div>
 
 <script>
-/* ----------------------- DATOS DE MATERIAS (ING. EN COMPUTACIÓN) ----------------------- */
-const materias = [
-  /* Ingreso (sem 1) */
-  { id: 'ambientacion', nombre: 'Ambientación Universitaria', semestre: 1, requisitos: [] },
-  { id: 'fyq', nombre: 'Física y Química', semestre: 1, requisitos: [] },
-  { id: 'matematica', nombre: 'Matemática', semestre: 1, requisitos: [] },
+const QUESTIONS = [{"id":"H105","source":"Histórico 105","topic":"Oferta y demanda","text":"Qué sucede cuando hay un exceso de demanda de un producto determinado.","kind":"choice","options":["El estado aprovecha y disminuye el impuesto al producto","Si hay demasiados compradores los vendedores pueden responder a la escasez incrementando sus precios.","Los precios disminuyen y aumenta la demanda de los bienes sustitutos.","Los proveedores bajan los precios para aprovechar y vender más.","Se mantiene el precio en equilibrio entre la oferta y la demanda."],"correct":[1],"explanation":"Un exceso de demanda implica escasez al precio vigente; la presión competitiva tiende a elevar el precio hasta acercar la cantidad demandada y ofrecida.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H106","source":"Histórico 106","topic":"Oferta y demanda","text":"Si en un mercado se encuentran los siguientes datos: Situación inicial: Ingreso promedio de las familias: 60.000 $/mes; cantidades transadas en el mercado: 10,5 millones de unidades; precio: 300 $/Unidad; Situación final: Ingreso promedio de las familias: 55.000 $/mes; cantidades transadas en el mercado:11 millones de unidades; precio: 300 $/unidad; Indicar la elasticidad demanda ingreso (considere el punto inicial como referencia) e indique de que tipo de bien se trata.","kind":"numericChoice","options":[],"correct":[],"explanation":"Tomando el punto inicial como referencia: Eᵧ = (ΔQ/Q₀)/(ΔY/Y₀) = (0,5/10,5)/(-5.000/60.000) ≈ -0,5714. Al ser negativa, es un bien inferior.","fields":[{"label":"Elasticidad demanda-ingreso","answer":-0.5714285714,"tol":0.01,"placeholder":"Ej.: -0,5714"}],"choiceOptions":["Bien normal","Bien inferior"],"choiceCorrect":1,"visual":"","note":""},{"id":"H107","source":"Histórico 107","topic":"Teoría de los costos","text":"Si a medida que una empresa aumenta su escala de producción el Costo Total Medio de Largo Plazo disminuye, nos encontramos frente a:","kind":"choice","options":["Economías crecientes","Economías de escala","Deseconomías de escala","Ninguna opción es correcta","Economías a escala"],"correct":[1],"explanation":"Cuando el costo total medio de largo plazo disminuye al aumentar la escala de producción, existen economías de escala. “Economías a escala” no es la denominación estándar usada en el curso.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H108","source":"Histórico 108","topic":"Oferta y demanda","text":"Preg.M¿Cuándo dos bienes son complementarios?","kind":"choice","options":["Cuando aumenta el precio de uno y disminuye el precio del otro.","Cuando la demanda de uno disminuye y disminuye el precio del otro.\"","Cuando disminuye el precio de uno y aumenta la oferta del otro.","Cuando aumenta del precio de uno y disminuye la cantidad demandada del otro.","Cuando aumenta la demanda de uno y aumenta el precio de otro."],"correct":[3],"explanation":"Para bienes complementarios, si sube el precio de uno, disminuye la demanda del otro, manteniendo lo demás constante. Por eso la opción d es la que expresa la relación correcta.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H109","source":"Histórico 109","topic":"Producción y factores","text":"Se define cómo el equilibrio del productor:","kind":"choice","options":["Se define cuando la curva que maximiza la producción corta a la curva de isocostos, que optimiza los factores de la producción.","Se define cuando el productor tiene costos unitarios mínimos.","Se define cuando el productor tiene costos variables mínimos.","La posición de equilibrio se halla cuando la recta de isocosto se hace tangente a la curva de isocuanta.","Al punto en donde la curva de mínimo costos corta a la curva de mayor producción."],"correct":[3],"explanation":"El equilibrio del productor se obtiene cuando, para un nivel de producción dado, la recta de isocosto es tangente a la isocuanta correspondiente. Es la condición de mínimo costo.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H110","source":"Histórico 110","topic":"Estructuras de mercado","text":"En el modelo de mercado de competencia perfecta la pendiente del ingreso marginal de cada empresa es:","kind":"choice","options":["Es una recta de pendiente negativa.","Es una recta de pendiente nula cuya ordenada al origen es el precio de mercado.","una recta con pendiente igual a la mitad de la pendiente de la demanda del mercado.","Es una recta de pendiente positiva cuya ordenada al origen es el precio de mercado.","una curva con pendiente Igual al doble de la pendiente de la demanda del mercado."],"correct":[1],"explanation":"Una empresa perfectamente competitiva es precio-aceptante: su ingreso marginal es igual al precio de mercado para cualquier cantidad, por lo que su curva de IMg es horizontal.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H111","source":"Histórico 111","topic":"Teoría de los costos","text":"El gobierno establece un nuevo impuesto fijo de $16.000 mensuales a todos los restaurantes de comida rápida. ¿Qué curvas de costo se desplazan como consecuencia de esto?","kind":"choice","options":["Costo total promedio y costo marginal","Costo marginal y costo fijo promedio","Costo total promedio y costo fijo promedio","Costo variable promedio y costo marginal","Costo variable promedio y costo fijo promedio"],"correct":[2],"explanation":"Un impuesto fijo aumenta el costo fijo. Por eso suben el costo fijo medio y el costo total medio; el costo marginal no cambia porque el impuesto no depende de la cantidad producida.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H112","source":"Histórico 112","topic":"Teoría de los costos","text":"El costo unitario (medio o promedio) se iguala al costo marginal cuando:","kind":"choice","options":["La derivada del costo marginal respecto a la cantidad se hace igual al costo unitario.","Se igualan las pendientes de la curva de costo unitario y la de costo marginal.","Se igualan el costo total y el precio.","La derivada del costo total con respecto a la cantidad se iguala a cero.","Ninguna de las otras opciones es válida."],"correct":[4],"explanation":"El costo marginal corta al costo medio en el mínimo del costo medio. Ninguna de las expresiones ofrecidas describe directamente la condición matemática d(CTMe)/dQ = 0, por lo que la opción e es la válida.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H118","source":"Histórico 118","topic":"Oferta y demanda","text":"Si aumenta el precio de un complemento del bien x, además no tiene lugar ningún otro cambio, entonces;","kind":"choice","options":["Aumentará el precio del bien sustituto.","Aumentará la cantidad de equilibrio y disminuirá el precio de equilibrio del bien x","Disminuirán la cantidad y el precio de equilibrio del bien x","Aumentarán tanto la cantidad como el precio de equilibrio del bien x","Disminuirá la cantidad de equilibrio y aumentará el precio de equilibrio del bien x"],"correct":[2],"explanation":"Un aumento del precio de un complemento reduce la demanda de x. Con la oferta sin cambios, caen tanto la cantidad como el precio de equilibrio.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H119","source":"Histórico 119","topic":"Oferta y demanda","text":"La elasticidad precio de la demanda mide:","kind":"choice","options":["Qué tanto responde la cantidad demandada solo a un cambio en el precio.","La disminución de un insumo sustituto de un producto en estudio","Mide la variación del precio a través del transcurso del tiempo entre dos períodos","Qué tanto reaccionan los compradores y los vendedores a cambios en las condiciones del mercado."],"correct":[0],"explanation":"La elasticidad precio de la demanda mide cuánto responde la cantidad demandada a cambios en el precio del propio bien, ceteris paribus.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H120","source":"Histórico 120","topic":"Oferta y demanda","text":"Si en un mercado se encuentran los siguientes datos: Situación inicial: Ingreso promedio de las familias: 75.000 $/mes; cantidades transadas en el mercado: 15 millones de unidades; precio: 300 $/Unidad Situación final: Ingreso promedio de las familias: 80.000 $/mes; cantidades transadas en el mercado: 15,5 millones de unidades; precio: 300 S/unidad; Indicar la elasticidad demanda ingreso (considere el punto inicial como referencia) y que tipo de bien se trata (clasificación según la elasticidad).","kind":"numericChoice","options":[],"correct":[],"explanation":"Con el punto inicial como referencia: Eᵧ = (0,5/15)/(5.000/75.000) = 0,03333/0,06667 = 0,5. Es positiva: bien normal; como es menor que 1, la demanda es inelástica respecto del ingreso.","fields":[{"label":"Elasticidad demanda-ingreso","answer":0.5,"tol":0.01,"placeholder":"Ej.: 0,5"}],"choiceOptions":["Bien normal","Bien inferior"],"choiceCorrect":0,"visual":"","note":""},{"id":"H121","source":"Histórico 121","topic":"Teoría de los costos","text":"Una empresa produce 1500 unidades a un costo total promedio de $50 y con un costo marginal de $45. Si aumentara la producción a 1501 unidades:","kind":"choice","options":["El costo total promedio disminuiría","No habría cambios en el costo total promedio","El costo marginal disminuiría","El costo marginal aumentaría","El costo total promedio aumentaría"],"correct":[0],"explanation":"Como el costo marginal ($45) está por debajo del costo total promedio ($50), una unidad adicional hace disminuir el costo total promedio.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H122","source":"Histórico 122","topic":"Teoría de los costos","text":"Estela puede elaborar 50 pulseras artesanales y venderlas en una semana. El costo de los elementos para elaborar las pulseras es de $4.000 y puede vender cada una en $200. Por realizar esta tarea, Estela, en el tiempo de elaboración y venta no puede realizar trabajo administrativo para una empresa donde cobraría $3.600. ¿Cuál sería la utilidad contable y cual el beneficio económico para la situación planteada?","kind":"numeric","options":[],"correct":[],"explanation":"Ingresos = 50×200 = $10.000. Utilidad contable = 10.000 − 4.000 = $6.000. Beneficio económico = 6.000 − 3.600 = $2.400.","fields":[{"label":"Utilidad contable ($)","answer":6000,"tol":1,"placeholder":"6000"},{"label":"Beneficio económico ($)","answer":2400,"tol":1,"placeholder":"2400"}],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H123","source":"Histórico 123","topic":"Teoría de los costos","text":"La curva de COSTO FIJO MEDIO:","kind":"choice","options":["Tiene la misma forma que la curva de Costo Medio Variable","Se vuelve asintótica al eje de las x para niveles de producción muy elevados","Tiene forma de \"U\"","Es cortada en su punto minimo por la curva de Costo Marginal","Es cortada en su punto máximo por la curva de Costo Marginal"],"correct":[1],"explanation":"El costo fijo medio es CFT/Q, por lo que disminuye continuamente y se aproxima al eje horizontal cuando la producción crece mucho.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H124","source":"Histórico 124","topic":"Estructuras de mercado","text":"Si una empresa tiene el monopolio de un medicamento mediante una patente por un tiempo determinado:","kind":"choice","options":["A medida que se termine la patente, disminuirá el precio y la competencia.","Nunca logrará maximizar sus beneficios","A medida que se termine la patente, el productor pierde la totalidad de su poder de mercado.","Mientras dure la patente el monopolista maximizará beneficios a un precio igual al costo variable medio.","Mientras dura la patente, el monopolista maximizará beneficios a un precio superior al costo marginal."],"correct":[4],"explanation":"Un monopolista elige Q donde IMg=CMg y, con una demanda decreciente, cobra un precio superior al costo marginal. La patente sostiene la protección temporal del poder de mercado.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H125","source":"Histórico 125","topic":"Estructuras de mercado","text":"En el corto plazo, ¿cuáles son las condiciones que se tienen que cumplir para determinar la cantidad a producir en el mercado de competencia perfecta?","kind":"choice","options":["Que IMg=CMg: que la pendiente de la curva del costo marginal sea mayor que la pendiente del ingreso marginal, el precio sea mayor o igual al costo total medio mínimo.","Que IMg=CMg; que la curva del costo marginal esté creciendo y que la pendiente de la curva del costo marginal sea mayor que la pendiente del ingreso marginal, precio se mayor o igual al costo variable medio minimo.","Que IMg=CMg; que la curva del costo marginal sea creciente, el precio sea mayor o igual al costo variable medio mínimo.","Que IMg=CMg: que la curva del costo marginal sea decreciente, el precio sea menor o igual al costo total medio mínimo.","Que IMg=CMg; que la curva del costo marginal sea creciente, el precio sea mayor o igual al costo total medio mínimo."],"correct":[2],"explanation":"En competencia perfecta, en el corto plazo se produce donde P=IMg=CMg sobre el tramo creciente del CMg y siempre que el precio cubra como mínimo el costo variable medio.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H126","source":"Histórico 126","topic":"Principios de economía","text":"El Costo de Oportunidad es:","kind":"choice","options":["Aquello a lo que se debe renunciar para obtener otra cosa","La cantidad de dinero que se requiere para la compra de un bien o servicio","Proporcional al nivel de ingresos de una persona","Aquello que obtenemos cuando se destina dinero a la adquisición de un bien o servicio","Un costo explícito."],"correct":[0],"explanation":"El costo de oportunidad es el valor de la mejor alternativa a la que se renuncia al elegir una opción.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H127","source":"Histórico 127","topic":"Producción y factores","text":"La derivada de la función de producción a corto plazo respecto al factor trabajo L.:","kind":"choice","options":["Es constante.","Se obtiene para analizar la variación de la curvas limite, curva de las posibilidades de producción.","Ninguna de las otras opciones es correcta.","Representa la productividad promedio.","Indica el desplazamiento de la función de producción."],"correct":[2],"explanation":"La derivada de la función de producción respecto del trabajo es el producto marginal del trabajo. Como esa definición no aparece entre las opciones, corresponde “Ninguna de las otras opciones es correcta”.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H128","source":"Histórico 128","topic":"Estructuras de mercado","text":"Marque la condición que se cumple en todos los mercados:","kind":"choice","options":["Que el ingreso marginal es igual al costo medio total.","Que el ingreso medio es igual al precio del producto","Que el ingreso total es mayor al costo total","Que la demanda es horizontal","Que la oferta es la curva de costos marginales"],"correct":[1],"explanation":"Para cualquier empresa, ingreso medio = ingreso total/cantidad = (P×Q)/Q = P.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H129","source":"Histórico 129","topic":"Producción y factores","text":"Se dice que la tecnología se refleja en la función producción:","kind":"choice","options":["Porque existen numerosas técnicas de producción posibles y debemos reflejar en una variable T cuál de ellas se está utilizando.","Porque existe una sola técnica de producción que se aplica a la economía.","No se encuentra reflejada en la función producción, sino que surge de la escasez relativa de los factores de la producción.","No se encuentra reflejada en la función producción, sino que es el resultado de un conjunto de técnicas particulares aplicadas a la producción de bienes y servicios.","Porque todo cambio en la función implica un cambio tecnológico y la tecnología es la manera en que se combinan los factores de capital, trabajo y recursos naturales en el proceso productivo."],"correct":[0],"explanation":"La función de producción resume la tecnología disponible para transformar factores en producto. En el enfoque de la cátedra, la tecnología puede representarse mediante una variable o parámetro T. La opción e es demasiado general porque no todo cambio de cantidad producida implica cambio tecnológico.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":"Criterio de curso: se prioriza la formulación de la opción a."},{"id":"H130","source":"Histórico 130","topic":"Principios de economía","text":"Como se define el desempleo cíclico:","kind":"choice","options":["Es aquel que tiene lugar cuando los trabajadores, y en general los factores productivos, quedan ociosos debido a que el gasto de la economía durante ciertos periodos es insuficiente para dar empleo a todos los recursos.","Es el causado por cambios en la demanda de trabajo en diferentes momentos del año (por ejemplo: turismo, agricultura (siembra-cosecha), etc).","Es el que corresponde a situaciones donde las innovaciones tecnológicas (automatizaciones, ety nuevas condiciones de producción hacen que la experiencia y capacitación de los trabajadores no sea la adecuada.","Es el que se produce porque algunos trabajadores buscan un mejor puesto de trabajo y dejan sus antiguos, o se incorporan a nuevos trabajadores al mercado. Ei desempleo se produce porque el traspaso de un trabajo a otro no es instantáneo, sino que los trabajadores invierten un cierto tiempo en la búsqueda."],"correct":[0],"explanation":"El desempleo cíclico aparece cuando una insuficiencia de gasto/actividad económica deja ociosos recursos productivos durante las fases recesivas.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H131","source":"Histórico 131","topic":"Producción y factores","text":"PREGUNTA 6 Las curvas de isocuantas se definen:","kind":"choice","options":["Curvas resultantes, definidas en ei largo plazo, que representa todas las combinaciones de factores (K; L) que permiten obtener una misma producción.","Como curvas que nos indica la cantidad máxima de productos a fabricar en el largo plazo, teniendo en cuenta todas las combinaciones posibles de los factores (K; L).","Es una recta que al variar los factores de la productividad (K, L) nos representa un mismo valor. La línea es recta porque los precios de los factores son constantes.","Como curvas que nos indica la cantidad máxima de productos a fabricar en el corto plazo, teniendo en cuenta todas las combinaciones posibles de los factores (K; L).","Una recta que representa todas las combinaciones de factores (K; L) que se pueden obtener con una misma cantidad de dinero."],"correct":[0],"explanation":"Una isocuanta reúne combinaciones de factores K y L que generan el mismo nivel de producción y es un concepto de largo plazo.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H132","source":"Histórico 132","topic":"Producción y factores","text":"PREGUNTA 7 Sobre la base de la tabla a continuación calcular el Producto Medio y Marginal en K-50.","kind":"numeric","options":[],"correct":[],"explanation":"Con K=50, Q=60. Producto medio = Q/K = 60/50 = 1,2. Producto marginal = ΔQ/ΔK = (60−53)/(50−40) = 0,7.","fields":[{"label":"Producto medio","answer":1.2,"tol":0.01,"placeholder":"1,2"},{"label":"Producto marginal","answer":0.7,"tol":0.01,"placeholder":"0,7"}],"choiceOptions":[],"choiceCorrect":null,"visual":"<table class=\"data-table\"><tr><th>K</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80</th></tr><tr><th>Q</th><td>0</td><td>5</td><td>22</td><td>40</td><td>53</td><td>60</td><td>63</td><td>64</td><td>62</td></tr></table>","note":""},{"id":"H133","source":"Histórico 133","topic":"Producción y factores","text":"Como se calcula el capital para un cierto periodo \"T\":","kind":"choice","options":["K[t ]= K[t-1] + IB[t] - D[t]","K[t] = K[t-1] - IB[t] - D[t]","K[t] = K[t-1] + IN[1] - D[t]","K[t] = K[t-1] + 1B[t] + D[t]","K[t] = K[t-1] - IB[t] + D[t]"],"correct":[0],"explanation":"Por dinámica del stock de capital: capital final = capital inicial + inversión bruta − depreciación.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H134","source":"Histórico 134","topic":"Producción y factores","text":"Se define cómo el equilibrio del productor:","kind":"choice","options":["La posición de equilibrio se halla cuando la recta de isocosto se hace tangente a la curva de isocuanta.","Al punto en donde la curva de mínimo costos corta a la curva de mayor producción,","Se define cuando la curva que maximiza la producción corta a la curva de isocostos, que optimiza los factores de la producción.","Se define cuando el productor tiene costos unitarios mínimos.","Se define cuando el productor tiene costos variables mínimos."],"correct":[0],"explanation":"La condición de tangencia entre isocosto e isocuanta identifica la combinación de factores que minimiza el costo para el nivel de producción dado.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H135","source":"Histórico 135","topic":"Estructuras de mercado","text":"En un mercado de competencia perfecta el Precio es de 50 $/u. La curva de costos de su empresa se muestra en tabla a continuación. Indicar que cantidad le conviene producir a Ud (aproximada) y cual es el valor de CMg en esa condición.","kind":"numeric","options":[],"correct":[],"explanation":"Con P=IMg=50. Los costos marginales por tramos son 25, 10, 25, 50 y 75; por lo tanto, la condición IMg=CMg se alcanza en Q≈40, donde CMg=50.","fields":[{"label":"Cantidad a producir (Q)","answer":40,"tol":0.5,"placeholder":"40"},{"label":"CMg en esa condición","answer":50,"tol":0.5,"placeholder":"50"}],"choiceOptions":[],"choiceCorrect":null,"visual":"<table class=\"data-table\"><tr><th>Q</th><td>0</td><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr><tr><th>CT</th><td>250</td><td>500</td><td>600</td><td>850</td><td>1.350</td><td>2.100</td></tr></table>","note":""},{"id":"H136","source":"Histórico 136","topic":"Oferta y demanda","text":"¿Cuándo se dice que un bien es \"inferior\"? Cuando:","kind":"choice","options":["disminuye el precio y aumenta la oferta (elasticidad de la oferta negativa).","el ingreso de las familias aumenta y se reduce su consumo (elasticidad demanda ingreso negativa).","aumenta el precio del bien y baja el consumo de otro asociado (elasticidad cruzada negativa).","aumenta el precio del bien y se reduce su consumo (demanda elástica).","aumenta el precio del bien y aumenta el consumo de otro asociado (elasticidad cruzada positiva)."],"correct":[1],"explanation":"Un bien es inferior si su demanda disminuye cuando aumenta el ingreso: elasticidad ingreso de la demanda negativa.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H137","source":"Histórico 137","topic":"Teoría de los costos","text":"A Lalo le ofrecieron un trabajo recepcionista de un congreso por los cinco hábiles. Tiene que pedir la semana de licencia (sin cobrar sueldo) en el trabajo que está haciendo ahora. Alli cobra 2.500 $/día. Por otro lado le van a pagar en total $15.000 pero entre movilizarse, comidas fuera de casa, y un saco nuevo que tiene que llevar tiene un gasto de $3.000. ¿Cuál sería la utilidad contable y cual el beneficio económico para la situación planteada?","kind":"numeric","options":[],"correct":[],"explanation":"Utilidad contable = 15.000 − 3.000 = $12.000. El salario dejado de percibir es costo de oportunidad: 5×2.500 = $12.500. Beneficio económico = 15.000 − 3.000 − 12.500 = −$500.","fields":[{"label":"Utilidad contable ($)","answer":12000,"tol":1,"placeholder":"12000"},{"label":"Beneficio económico ($)","answer":-500,"tol":1,"placeholder":"-500"}],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H138","source":"Histórico 138","topic":"Teoría de los costos","text":"Si a medida que una empresa aumenta su escala de producción el Costo Total Medio de Largo Plazo aumenta, nos encontramos frente a:","kind":"choice","options":["Economías de escala","Economías a escala","Economías crecientes","Ninguna opción es correcta","Deseconomías de escala"],"correct":[4],"explanation":"Cuando el costo medio de largo plazo aumenta con la escala, existen deseconomías de escala.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H139","source":"Histórico 139","topic":"Producción y factores","text":"Sobre la base de la tabla a continuación calcular el Producto medio y Producto marginal cuando L=400.","kind":"numeric","options":[],"correct":[],"explanation":"Con L=400, PT=530. Producto medio = 530/400 = 1,325. Producto marginal = (530−400)/(400−300) = 1,3, en miles de unidades por HH.","fields":[{"label":"Producto medio","answer":1.325,"tol":0.005,"placeholder":"1,325"},{"label":"Producto marginal","answer":1.3,"tol":0.005,"placeholder":"1,3"}],"choiceOptions":[],"choiceCorrect":null,"visual":"<table class=\"data-table\"><tr><th>L [HH/mes]</th><td>0</td><td>100</td><td>200</td><td>300</td><td>400</td><td>500</td><td>600</td><td>700</td><td>800</td></tr><tr><th>PT [MILES DE U/mes]</th><td>0</td><td>70</td><td>220</td><td>400</td><td>530</td><td>600</td><td>630</td><td>640</td><td>620</td></tr></table>","note":""},{"id":"H140","source":"Histórico 140","topic":"Principios de economía","text":"Es recomendable que el Estado intervenga en la economía:","kind":"choice","options":["Cuando los mercados son perfectamente competitivos.","En el caso que la producción en un mercado origina externalidades ambientales.","Para limitar el comercio internacional y proteger la producción local.","Para evitar que las personas puedan ejercer propiedad y control sobre los recursos escasos.","Cuando los mercados operan sin fallas evidentes."],"correct":[1],"explanation":"Una externalidad ambiental es una falla de mercado: la intervención pública puede internalizar ese costo o corregir el incentivo.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H141","source":"Histórico 141","topic":"Principios de economía","text":"Cuando se enfrentan disyuntivas para decidir, se debe analizar costos y beneficios. Por tal motivo, si usted es residente de una ciudad del interior y planea venir este año a la Universidad, ¿Cuál de los siguientes se podría considerar como costo de oportunidad?:","kind":"choice","options":["Los costos de esparcimiento y recreación.","Costo de comida y manutención.","El salario que obtendría por trabajar en mi localidad.","Costo de seguro de salud.","Costos de alojamiento."],"correct":[2],"explanation":"El costo de oportunidad relevante es el valor de la mejor alternativa a la que se renuncia. Aquí es el salario que se dejaría de percibir al elegir venir a la Universidad.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H142","source":"Histórico 142","topic":"Principios de economía","text":"La \"mano invisible\" de Adam Smith se refiere a","kind":"choice","options":["La manera en que los productores o consumidores en mercados no regulados imponen costos a los espectadores inocentes","La capacidad de las normas gubernamentales para beneficiar a los consumidores, aun cuando éstos no conozcan dichas normas","Los métodos sutiles y a menudo ocultos que las empresas siguen para lucrar a costa de los consumidores","La capacidad del libre mercado para alcanzar resultados deseables, a pesar del interés personal de los participantes del mercado"],"correct":[3],"explanation":"La “mano invisible” alude a cómo el interés propio, coordinado a través de mercados competitivos, puede producir resultados socialmente beneficiosos sin una dirección central.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H143","source":"Histórico 143","topic":"Producción y factores","text":"¿Qué entiende por Capital Fijo?","kind":"choice","options":["Consiste en bienes en proceso de preparación para el consumo, básicamente materias primas y existencias.","Consiste en los instrumentos de toda clase empleados en la producción, tales como edificios y maquinaria. Su duración se extiende sobre varios ciclos de la producción.","Consiste en la educación, la formación profesional y la experiencia y, en general, todo lo que contribuya a elevar la capacidad productiva de los seres humanos.","Consiste en los fondos disponibles para la compra de capital físico o activos financieros, como abonos o acciones."],"correct":[1],"explanation":"El capital fijo son bienes de capital usados repetidamente en la producción durante varios períodos, como edificios y maquinaria.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H144","source":"Histórico 144","topic":"Principios de economía","text":"La Curva Limite o Curva de las posibilidades se define:","kind":"choice","options":["Es una curva que nos define la forma de combinar dos recursos de la economía, dejando constante el resto de los recursos de manera de que siempre se produzca una misma cantidad del bien a producir.","Si tomamos solo dos bienes y aplicamos nuestros recursos exclusivamente a su producción podríamos graficar todas las opciones de forma de combinar los recursos variables para producir una misma cantidad de esos bienes.","Si tomamos solo dos bienes y aplicamos nuestros recursos exclusivamente a su producción podríamos graficar todas nuestras combinaciones en una línea.","Si tomamos dos bienes, y considerando nuestros recursos disponibles, es la curva que nos define un mismo costo de oportunidad teniendo en cuenta diferentes alternativas de producción.","Si tomamos dos bienes, y considerando nuestros recursos disponibles, es la curva que nos define un mismo costo."],"correct":[2],"explanation":"La frontera de posibilidades de producción muestra las combinaciones de dos bienes que pueden producirse con los recursos y tecnología disponibles. La opción c es la más cercana a esa definición entre las dadas.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H145","source":"Histórico 145","topic":"Principios de economía","text":"La siguiente Curva de Posibilidades representa:","kind":"choice","options":["Curva de rendimiento decreciente y costo de oportunidad decreciente","Curva con rendimientos crecientes y costo de oportunidad decreciente","Curva de rendimiento constante.","Curva con rendimientos crecientes y costo de oportunidad creciente","Curva con rendimientos decrecientes y costo de oportunidad creciente"],"correct":[4],"explanation":"La frontera está arqueada hacia afuera, lo que indica costo de oportunidad creciente: al especializarse más, se sacrifica una cantidad creciente del otro bien. Esto se asocia con rendimientos decrecientes de los factores al reasignarlos.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"<div class=\"svg-wrap\"><svg viewBox=\"0 0 360 190\" role=\"img\" aria-label=\"Curva de posibilidades de producción\"><line x1=\"45\" y1=\"155\" x2=\"330\" y2=\"155\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"45\" y1=\"155\" x2=\"45\" y2=\"25\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M45 28 C110 28, 190 30, 240 55 C285 78, 315 115, 330 155\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"/><text x=\"15\" y=\"30\" font-size=\"13\">Bien 1</text><text x=\"285\" y=\"180\" font-size=\"13\">Bien 2</text></svg></div>","note":""},{"id":"H146","source":"Histórico 146","topic":"Oferta y demanda","text":"¿Cuándo se producirían desplazamientos de la curva de demanda?","kind":"choice","options":["Una política del gobierno que desalienta el consumo de un determinado producto.","El estado fija un determinado precio máximo del producto.","Debido a la variación del precio del producto en estudio en el mercado.","Un impuesto que incrementa el precio del producto.","Cambian los gustos de los vendedores."],"correct":[0],"explanation":"Los cambios de la demanda ocurren por determinantes distintos del precio del propio bien, como gustos, expectativas, ingreso o precios relacionados. Un cambio del propio precio genera un movimiento a lo largo de la curva.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H147","source":"Histórico 147","topic":"Principios de economía","text":"Cuando se enfrentan disyuntivas para decidir, se debe analizar costos y beneficios. Por tal motivo, si usted es residente de una ciudad del interior y planea venir este año a la Universidad, ¿Cuál de los siguientes se podría considerar como costo de oportunidad?:","kind":"choice","options":["Costo de seguro de salud.","Costos de alojamiento.","Costo de comida y manutención.","El salario que obtendría por trabajar en mi localidad.","Los costos de esparcimiento y recreación."],"correct":[3],"explanation":"La mejor alternativa sacrificada es el salario que podría obtener trabajando en la localidad.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H148","source":"Histórico 148","topic":"Principios de economía","text":"El principio de la escasez en una economía significa que:","kind":"choice","options":["es el Gobierno quien debe intervenir y distribuir los bienes porque de esa forma se logra la igualdad y equidad.","las necesidades son ilimitadas pero se pueden satisfacer con recursos ilimitados.","los recursos naturales son escasos.","los recursos monetarios son escasos.","los individuos tienen necesidades ilimitadas con relación a la existencia de bienes."],"correct":[4],"explanation":"La escasez surge porque las necesidades humanas son amplias respecto de los recursos disponibles. La opción e expresa el principio de forma general.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H149","source":"Histórico 149","topic":"Producción y factores","text":"Dados los siguientes datos de recursos y producción y sabiendo que K = $15, L = $12 y RN = $6. Decir cuál es la técnica más conveniente:","kind":"multi","options":["Técnica 1, porque utiliza menores cantidades de capital a igual producción.","Técnica 2, porque utiliza tecnología más avanzad","Técnica 2, porque tiene el menor costo a igualdad de producción.","Ambas son equivalentes porque producen la misma cantidad de producto.","Técnica 1, porque utiliza la menor cantidad de recursos a igual producción"],"correct":[0,4],"explanation":"Con la misma producción, la Técnica 1 usa menos K y L y la misma cantidad de RN. Además, su costo es menor: 1200×15 + 600×12 + 250×6 = 26.700, frente a 47.100 para la Técnica 2. Las opciones a y e son ambas correctas; la pregunta original es ambigua si se pretendía una sola.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"<table class=\"data-table\"><tr><th></th><th>K</th><th>L</th><th>RN</th><th>Q</th></tr><tr><th>Técnica 1</th><td>1.200</td><td>600</td><td>250</td><td>1.500</td></tr><tr><th>Técnica 2</th><td>2.400</td><td>800</td><td>250</td><td>1.500</td></tr></table>","note":"Pregunta ambigua: se consideran correctas A y E por el criterio de eficiencia de recursos."},{"id":"H150","source":"Histórico 150","topic":"Producción y factores","text":"¿Qué implica la productividad marginal?","kind":"choice","options":["Es el costo de producción por unidad del factor considerado.","Es cuanto se incrementa la producción cuando se incorpora una unidad más del factor de considerado, manteniendo constante a los restantes factores.","Es cuanto se incrementa la producción cuando hago constante el factor considerado, haciendo variables los restantes factores.","Es la cantidad producida por unidad del factor considerado.","Es lo que produce cada factor de producción, suponiendo que todos son variables."],"correct":[1],"explanation":"La productividad marginal mide el incremento del producto al aumentar en una unidad el factor considerado, manteniendo constantes los demás.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H151","source":"Histórico 151","topic":"Producción y factores","text":"La curva de isocostos:","kind":"choice","options":["Es una recta que al variar los precios de los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque los factores son constantes.","Es una curva cóncava que al variar dos de los factores (K, L) representa una misma cantidad producida.","Es una recta que al variar los precios de los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque uno los factores es variable.","Es una recta que al variar los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque los precios de uno de los factores son variables.","Es una recta que al variar los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque los precios de los factores son constantes."],"correct":[4],"explanation":"Una isocosto es una recta que reúne combinaciones de factores que implican el mismo costo total. Su linealidad se mantiene con precios de los factores dados y constantes.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"H152","source":"Histórico 152","topic":"Oferta y demanda","text":"Considere las siguientes curvas de oferta y demanda: \"Qo= - 50+ 1,20*P\" y \"Qd= 150 -0,40*P\" El precio de equilibrio es 120. ¿Cuál es la elasticidad demanda precio en el punto de equilibrio? ¿es elástica o inelástica?","kind":"numericChoice","options":[],"correct":[],"explanation":"En P=120, Qd=150−0,40×120=102. Elasticidad precio puntual = |dQ/dP|×P/Q = 0,40×120/102 ≈ 0,470588. Como es menor que 1, la demanda es inelástica.","fields":[{"label":"Elasticidad precio de la demanda","answer":0.4705882353,"tol":0.01,"placeholder":"Ej.: 0,4706"}],"choiceOptions":["Elástica","Inelástica"],"choiceCorrect":1,"visual":"","note":""},{"id":"H153","source":"Histórico 153","topic":"Teoría de los costos","text":"Sobre la base de la tabla a continuación calcular el costo medio y costo marginal cuando Q=40","kind":"numeric","options":[],"correct":[],"explanation":"A Q=40: CT=CF+CV=600+350=950. Costo medio = 950/40 = 23,75. CMg = (CT40−CT30)/(40−30) = (950−910)/10 = 4.","fields":[{"label":"Costo medio","answer":23.75,"tol":0.05,"placeholder":"23,75"},{"label":"Costo marginal","answer":4,"tol":0.05,"placeholder":"4"}],"choiceOptions":[],"choiceCorrect":null,"visual":"<table class=\"data-table\"><tr><th>Q</th><th>CF</th><th>CV</th></tr><tr><td>30</td><td>600</td><td>310</td></tr><tr><td>40</td><td>600</td><td>350</td></tr><tr><td>50</td><td>600</td><td>410</td></tr></table>","note":"Se corrigió el cálculo: en Q=40, CT=950, no 750."},{"id":"N1","source":"Nuevo parcial 2024 - 1","topic":"Principios de economía","text":"Cuando se enfrentan disyuntivas para decidir, se debe analizar costos y beneficios. Por tal motivo, si usted es residente de una ciudad del interior y planea venir este año a la Universidad, ¿Cuál de los siguientes se podría considerar como costo de oportunidad?:","kind":"choice","options":["Costo de seguro de salud.","Los costos de esparcimiento y recreación.","Costo de comida y manutención.","Costos de alojamiento.","El salario que obtendría por trabajar en mi localidad."],"correct":[4],"explanation":"El costo de oportunidad es la mejor alternativa sacrificada; aquí es el salario que se dejaría de ganar al optar por venir a la Universidad.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N2","source":"Nuevo parcial 2024 - 2","topic":"Principios de economía","text":"Dentro de la ciencia económica, pensar en términos marginales implica:","kind":"choice","options":["Ninguna de las otras opciones es correcta","Comparar el beneficio y costo extra que tendría realizar una acción determinada","Considerar el beneficio total que tendría realizar una acción determinada","Considerar el costo total que tendría realizar una acción determinada","Presuponer múltiples escenarios económicamente posibles"],"correct":[1],"explanation":"El análisis marginal compara los beneficios y costos adicionales de una unidad o acción adicional.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N3","source":"Nuevo parcial 2024 - 3","topic":"Principios de economía","text":"Se denomina falla de mercado a:","kind":"choice","options":["Todas las opciones son correctas","La situación donde el mercado no asigna los recursos de manera eficiente","La situación donde el número de compradores y vendedores para un determinado producto es muy elevado","La situación donde el mercado no dispone de los productos suficientes para satisfacer la demanda de un producto a un determinado precio","La situación donde el gobierno debe intervenir en un mercado determinado"],"correct":[1],"explanation":"Una falla de mercado es una situación en la que el mecanismo de mercado por sí solo no logra una asignación eficiente de recursos.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N4","source":"Nuevo parcial 2024 - 4","topic":"Principios de economía","text":"La mejor forma de definir la economía es como el estudio de:","kind":"choice","options":["Cómo predecir la inflación, el desempleo y los precios de las acciones","Cómo operar una empresa de la manera más rentable","Cómo administra la sociedad sus recursos escasos","Cómo el gobierno puede detener los daños provocados por el interés egoísta sin freno"],"correct":[2],"explanation":"La economía estudia cómo la sociedad administra recursos escasos para satisfacer necesidades y deseos.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N5","source":"Nuevo parcial 2024 - 5","topic":"Principios de economía","text":"Consideremos las curvas límite, curva de las posibilidades de producción o curva de transformación: ¿cuál de las siguientes frases es correcta?:","kind":"choice","options":["Todos los puntos sobre las curvas me expresan todas las combinaciones posibles de producción que no son técnicamente eficientes","La forma de la curva no nos dice nada sobre el costo de oportunidad de un bien respecto a otro.","La curva se desplaza en forma paralela cuando el costo de oportunidad entre los bienes es constante.","La curva de posibilidades de producción separa las situaciones posibles (por arriba de la curva las inalcanzables (por debajo de la curva).","La curva se desplaza hacia la derecha y hacia arriba cuando se produce un avance tecnológico, lo que representa un crecimiento económico."],"correct":[4],"explanation":"Una mejora tecnológica aumenta la capacidad productiva y desplaza la frontera hacia afuera. Las otras opciones contienen errores de definición o sentido.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N6","source":"Nuevo parcial 2024 - 6","topic":"Producción y factores","text":"¿Qué entiende por Capital Fijo?","kind":"choice","options":["Consiste en los instrumentos de toda clase empleados en la producción, tales como edificios y maquinaria. Su duración se extiende sobre varios ciclos de la producción.","Consiste en los fondos disponibles para la compra de capital físico o activos financieros, como abonos o acciones.","Consiste en bienes en proceso de preparación para el consumo, básicamente materias primas y existencias.","Consiste en la educación, la formación profesional y la experiencia y, en general, todo lo que contribuya a elevar la capacidad productiva de los seres humanos."],"correct":[0],"explanation":"Capital fijo son los bienes de capital que se utilizan durante varios ciclos productivos, como edificios y maquinaria.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N7","source":"Nuevo parcial 2024 - 7","topic":"Producción y factores","text":"La productividad marginal es igual a:","kind":"choice","options":["El cociente entre la sumatoria de dos factores de producción y la sumatoria de sus dos incrementos.","El cociente entre el volumen de producción alcanzado y el incremento del factor considerado.","El cociente entre el incremento del volumen de producción y el incremento del factor considerado.","El cociente entre la función producción con todos sus factores y el incremento de uno de dichos factores.","El cociente entre el volumen de producción alcanzado y la sumatoria de los incrementos de todos los factores involucrados."],"correct":[2],"explanation":"La productividad marginal es ΔQ/Δfactor, manteniendo constantes los demás factores.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N8","source":"Nuevo parcial 2024 - 8","topic":"Producción y factores","text":"Dados los siguientes datos de recursos y producción y sabiendo que K = $5, L = $4 y RN = $2. Decir cuál es la técnica más conveniente:","kind":"multi","options":["Técnica 1, porque utiliza tecnología más avanzado","Ambas son equivalentes porque producen la misma cantidad de producto.","Técnica 1, porque utiliza menores cantidades de capital a igual producción.","Técnica 2, porque tiene el menor costo a igualdad de producción.","Técnica 1, porque utiliza la menor cantidad de recursos a igual producción"],"correct":[2,4],"explanation":"Con igual producción, la Técnica 1 utiliza menos K y L y la misma cantidad de RN; además cuesta menos: 1200×5+600×4+250×2=8.900, frente a 15.700. A y E expresan razones válidas de eficiencia; la pregunta original es ambigua si se pretendía una sola.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"<table class=\"data-table\"><tr><th></th><th>K</th><th>L</th><th>RN</th><th>Q</th></tr><tr><th>Técnica 1</th><td>1200</td><td>600</td><td>250</td><td>1500</td></tr><tr><th>Técnica 2</th><td>2400</td><td>800</td><td>250</td><td>1500</td></tr></table>","note":"Pregunta ambigua: se consideran correctas C y E en la versión escaneada, que corresponden a Técnica 1 por menor capital/recursos."},{"id":"N9","source":"Nuevo parcial 2024 - 9","topic":"Producción y factores","text":"¿Cuáles son los factores y que tiene en cuenta una función producción?","kind":"choice","options":["Capital, trabajo, tecnología, recursos naturales y tiempo.","Precios, capital, gustos, moda e ingresos.","Capital, trabajo, tecnología y recursos naturales.","Capital, trabajo, tiempo y recursos naturales.","Capital, trabajo, tecnología, recursos naturales, moda y tiempo."],"correct":[2],"explanation":"El curso trabaja la función de producción con capital, trabajo, recursos naturales y tecnología como elementos centrales. Los precios y los gustos no son factores productivos.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N10","source":"Nuevo parcial 2024 - 10","topic":"Producción y factores","text":"La curva de isocostos:","kind":"choice","options":["Es una recta que al variar los precios de los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque uno los factores son variables.","Es una curva cóncava que al variar dos de los factores (K, L) representa una misma cantidad producida.","Es una recta que al variar los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque los precios de uno de los factores son variables.","Es una recta que al variar los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque los precios de los factores son constantes.","Es una recta que al variar los precios de los factores de la productividad (K, L) nos representa un mismo costo. La línea es recta porque los factores son constantes."],"correct":[3],"explanation":"Una isocosto es una recta de igual costo cuando los precios de los factores están dados y constantes. El movimiento sobre la recta cambia las cantidades de factores, no los precios.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N11","source":"Nuevo parcial 2024 - 11","topic":"Producción y factores","text":"Se define cómo el equilibrio del productor:","kind":"choice","options":["La posición de equilibrio se halla cuando la recta de isocosto se hace tangente a la curva de isocuanta.","Se define cuando el productor tiene costos unitarios mínimos.","Al punto en donde la curva de mínimo costos corta a la curva de mayor producción.","Se define cuando el productor tiene costos variables mínimos.","Se define cuando la curva que maximiza la producción corta a la curva de isocostos, que optimiza los factores de la producción."],"correct":[0],"explanation":"La tangencia entre isocosto e isocuanta da la combinación de factores de mínimo costo para el nivel de producción considerado.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N12","source":"Nuevo parcial 2024 - 12","topic":"Oferta y demanda","text":"Considere las siguientes curvas de oferta y demanda: \"Qo = -50 + 1,75*P\" y \"Qd = 150 - 0,75*P\". El precio de equilibrio es 80. ¿Cuál es la elasticidad demanda precio en el punto de equilibrio? ¿es elástica o inelástica?","kind":"numericChoice","options":[],"correct":[],"explanation":"En P=80, Qd=150−0,75×80=90. Elasticidad puntual = |−0,75|×80/90 = 0,666667. Como es menor que 1, la demanda es inelástica.","fields":[{"label":"Elasticidad precio de la demanda","answer":0.6666666667,"tol":0.01,"placeholder":"Ej.: 0,6667"}],"choiceOptions":["Elástica","Inelástica"],"choiceCorrect":1,"visual":"","note":""},{"id":"N13","source":"Nuevo parcial 2024 - 13","topic":"Oferta y demanda","text":"¿Cuándo se producirían desplazamientos de la curva de demanda?","kind":"choice","options":["Una política del gobierno que desalienta el consumo de un determinado producto","El estado fija un determinado precio máximo del producto","Debido a la variación del precio del producto en estudio en el mercado","Un impuesto que incrementa el precio del producto"],"correct":[0],"explanation":"Una política que cambia el atractivo del consumo puede desplazar la demanda. El propio precio mueve el punto sobre la curva, no desplaza la curva.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N14","source":"Nuevo parcial 2024 - 14","topic":"Oferta y demanda","text":"La elasticidad demanda precio de una curva de demanda lineal, con pendiente negativa es:","kind":"choice","options":["Unitaria.","Inelástica.","Elástica.","Inelástica en algunos puntos y elástica en otros"],"correct":[3],"explanation":"En una demanda lineal, la elasticidad precio no es constante: es elástica en la parte superior, unitaria en el punto medio e inelástica en la parte inferior. Por lo tanto, la afirmación d es la única compatible con esa variación.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N15","source":"Nuevo parcial 2024 - 15","topic":"Teoría de los costos","text":"El costo unitario (medio o promedio) se iguala al costo marginal cuando:","kind":"choice","options":["Ninguna de las otras opciones es válida.","Se igualan las pendientes de la curva de costo unitario y la de costo marginal.","La derivada del costo total con respecto a la cantidad se iguala a cero.","Se igualan el costo total y el precio.","La derivada del costo marginal respecto a la cantidad se hace igual al costo unitario."],"correct":[0],"explanation":"CMg y costo medio se igualan en el mínimo del costo medio. Ninguna de las otras condiciones expresadas en el enunciado es esa condición.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N16","source":"Nuevo parcial 2024 - 16","topic":"Teoría de los costos","text":"Una empresa produce 10 unidades a un costo total promedio de $30 y con un costo marginal de $15. Si aumentara la producción a 11 unidades:","kind":"choice","options":["No habría cambios en el costo total promedio","El costo marginal aumentaría","El costo total promedio disminuiría","El costo total promedio aumentaría","El costo marginal disminuiría"],"correct":[2],"explanation":"Como el CMg ($15) está por debajo del costo total promedio ($30), la unidad adicional reduce el costo total promedio.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N17","source":"Nuevo parcial 2024 - 17","topic":"Teoría de los costos","text":"Ludovica puede cocinar 10 tortas y venderlas en una tarde. El costo de los ingredientes y elementos para elaborar las tortas es de $8.000 y puede vender cada torta en $4.000. Por realizar esta tarea, Ludovica esa tarde no puede realizar trabajo administrativo para una empresa donde cobraría $7.200. ¿Cuál sería la utilidad contable y cual el beneficio económico para la situación planteada?","kind":"numeric","options":[],"correct":[],"explanation":"Ingresos = 10×4.000 = $40.000. Utilidad contable = 40.000−8.000 = $32.000. Costo de oportunidad = $7.200. Beneficio económico = 32.000−7.200 = $24.800.","fields":[{"label":"Utilidad contable ($)","answer":32000,"tol":1,"placeholder":"32000"},{"label":"Beneficio económico ($)","answer":24800,"tol":1,"placeholder":"24800"}],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N18","source":"Nuevo parcial 2024 - 18","topic":"Teoría de los costos","text":"Los costos implícitos:","kind":"choice","options":["No incluyen el costo de oportunidad","No se tienen en cuenta para la determinación del beneficio económico","No implican el desembolso de dinero","Son costos fijos","Implican el desembolso de dinero"],"correct":[2],"explanation":"Los costos implícitos son costos de oportunidad de recursos propios y no requieren un desembolso monetario directo.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N19","source":"Nuevo parcial 2024 - 19","topic":"Teoría de los costos","text":"En el largo plazo, todos los costos se consideran:","kind":"choice","options":["Variables","Marginales","Contables","Explícitos","Fijos"],"correct":[0],"explanation":"En el largo plazo todos los factores pueden ajustarse, por lo que no existen factores estrictamente fijos y todos los costos son variables.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N20","source":"Nuevo parcial 2024 - 20","topic":"Estructuras de mercado","text":"En el modelo de mercado de competencia perfecta la pendiente del ingreso marginal de cada empresa es:","kind":"choice","options":["una curva con pendiente Igual al doble de la pendiente de la demanda del mercado.","Es una recta de pendiente nula cuya ordenada al origen es el precio de mercado.","una recta con pendiente Igual a la mitad de la pendiente de la demanda del mercado.","Es una recta de pendiente positiva cuya ordenada al origen es el precio de mercado.","Es una recta de pendiente negativa."],"correct":[1],"explanation":"En competencia perfecta, IMg=P y P es constante para la empresa individual, de modo que la curva de IMg es horizontal.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N21","source":"Nuevo parcial 2024 - 21","topic":"Teoría de los costos","text":"En el caso de un servicio de telefonía móvil, el usuario que tiene un plan de llamadas ilimitadas tiende a hacer llamadas innecesarias porque:","kind":"choice","options":["El costo marginal de la llamada es mayor que su beneficio marginal.","El usuario percibe que el costo promedio de la llamada es menor que el beneficio.","El costo marginal de la llamada es mayor que el costo promedio.","El usuario piensa en términos marginales.","El costo promedio de la llamada es mayor que el beneficio promedio."],"correct":[3],"explanation":"El caso ilustra que, con un plan de costo marginal prácticamente nulo, el usuario tiene incentivos para realizar llamadas adicionales que no haría si pagara por cada llamada. La opción d es la que recoge el enfoque marginal de la decisión.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N22","source":"Nuevo parcial 2024 - 22","topic":"Estructuras de mercado","text":"En el modelo de mercado de competencia perfecta, el máximo beneficio se obtiene cuando:","kind":"choice","options":["No hay máximo beneficio.","Será cuando se iguale el costo marginal y el ingreso marginal.","El beneficio y el precio son iguales.","Se calcula como la diferencia entre el ingreso marginal y el costo marginal y se obtiene el punto de valor máximo.","Las derivadas del costo unitario y del ingreso unitario respecto a la cantidad son iguales."],"correct":[1],"explanation":"La empresa maximiza beneficio cuando IMg=CMg, y en competencia perfecta IMg=P. En la solución estándar se requiere además que el CMg esté en su tramo creciente.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N23","source":"Nuevo parcial 2024 - 23","topic":"Producción y factores","text":"Plantee gráficamente las etapas de producción de una empresa, cuando sólo hay un insumo variable. Identifique y justifique en qué etapa le convendría ubicarse a una empresa de una industria competitiva.","kind":"stage","options":[],"correct":[],"explanation":"En el modelo de corto plazo, la empresa competitiva se ubica en la Etapa II: es la zona económicamente relevante donde el producto marginal es positivo pero decreciente y el producto medio ya comenzó a descender. En la Etapa I todavía no se aprovecha plenamente el factor fijo y la Etapa III tiene producto marginal negativo.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":"Adaptada para corrección automática: se evalúa la identificación de la etapa económicamente relevante."},{"id":"N24","source":"Nuevo parcial 2024 - 24","topic":"Teoría de los costos","text":"El gobierno establece un nuevo impuesto fijo de $16.000 mensuales a todos los restaurantes de comida rápida. ¿Qué curvas de costo se desplazan como consecuencia de esto?","kind":"choice","options":["Costo total promedio y costo marginal","Costo marginal y costo fijo promedio","Costo total promedio y costo fijo promedio","Costo variable promedio y costo marginal","Costo variable promedio y costo fijo promedio"],"correct":[2],"explanation":"El impuesto fijo incrementa el costo fijo; por eso aumenta el costo fijo medio y el costo total medio, sin modificar el costo marginal.","fields":[],"choiceOptions":[],"choiceCorrect":null,"visual":"","note":""},{"id":"N25","source":"Nuevo parcial 2024 - 25","topic":"Estructuras de mercado","text":"Plantee gráficamente un caso de monopolio donde, al nivel de precio de equilibrio, la actividad es económicamente rentable.","kind":"stage","options":[],"correct":[],"explanation":"El gráfico correcto debe mostrar al monopolista eligiendo Q* donde IMg=CMg y luego tomando P* sobre la curva de demanda. Para que exista beneficio económico positivo, en Q* debe cumplirse P*>CTMe (o ATC).","fields":[],"choiceOptions":["Q* se fija donde IMg=CMg y, al subir a la demanda, P*>CTMe en Q*.","Q* se fija donde P=CMg y el precio coincide con CTMe en Q*.","Q* se fija donde IMg=CMg pero P*<CTMe en Q*."],"choiceCorrect":0,"visual":"","note":"Adaptada para corrección automática: se evalúan las condiciones que debe contener el gráfico pedido."}];
+const TOPICS = ['Todos los temas','Principios de economía','Producción y factores','Oferta y demanda','Teoría de los costos','Estructuras de mercado'];
+let sessionQuestions=[], index=0, score=0, answered=false, results=[];
+const el=id=>document.getElementById(id);
 
-  /* 1º Semestre (sem 2) */
-  { id: 'fundProg', nombre: 'Fundamentos de Programación', semestre: 2, requisitos: ['matematica'] },
-  { id: 'taller', nombre: 'Taller y Laboratorio', semestre: 2, requisitos: ['ambientacion','matematica'] },
-  { id: 'am1', nombre: 'Análisis Matemático I', semestre: 2, requisitos: ['matematica'] },
-  { id: 'estrDis', nombre: 'Estructuras Discretas', semestre: 2, requisitos: ['matematica'] },
-
-  /* 2º Semestre (sem 3) */
-  { id: 'aed', nombre: 'Algoritmos y Estructuras de Datos', semestre: 3, requisitos: ['estrDis','fundProg'] },
-  { id: 'algebra', nombre: 'Álgebra Lineal', semestre: 3, requisitos: ['matematica'] },
-  { id: 'fisica1', nombre: 'Física I', semestre: 3, requisitos: ['fyq','am1'] },
-  /* Módulo de Inglés — bloquea hasta tener 5 asignaturas aprobadas (promoción o regular) */
-  { id: 'ingles', nombre: 'Módulo de Inglés', semestre: 3, requisitos: [], requiereAprobadas: 5 },
-
-  /* 3º Semestre (sem 4) */
-  { id: 'progAv', nombre: 'Programación Avanzada', semestre: 4, requisitos: ['aed'] },
-  { id: 'ed1', nombre: 'Electrónica Digital I', semestre: 4, requisitos: ['taller','estrDis','fundProg'] },
-  { id: 'fisica2', nombre: 'Física II', semestre: 4, requisitos: ['fisica1','algebra'] },
-  { id: 'am2', nombre: 'Análisis Matemático II', semestre: 4, requisitos: ['am1','algebra'] },
-
-  /* 4º Semestre (sem 5) */
-  { id: 'ed2', nombre: 'Electrónica Digital II', semestre: 5, requisitos: ['ed1'] },
-  { id: 'electronica', nombre: 'Electrónica', semestre: 5, requisitos: ['taller','fisica2'] },
-  { id: 'am3', nombre: 'Análisis Matemático III', semestre: 5, requisitos: ['am2'] },
-  { id: 'pyestad', nombre: 'Probabilidad y Estadística', semestre: 5, requisitos: ['am1'] },
-
-  /* 5º Semestre (sem 6) */
-  { id: 'bd', nombre: 'Bases de Datos', semestre: 6, requisitos: ['aed'] },
-  { id: 'ish', nombre: 'Ingeniería de Software y Hardware', semestre: 6, requisitos: ['progAv','ed2'] },
-  { id: 'ed3', nombre: 'Electrónica Digital III', semestre: 6, requisitos: ['progAv','ed2'] },
-  { id: 'senySis', nombre: 'Señales y Sistemas', semestre: 6, requisitos: ['am3','fisica2'] },
-
-  /* 6º Semestre (sem 7) */
-  { id: 'sc1', nombre: 'Sistemas de Control I', semestre: 7, requisitos: ['senySis'] },
-  { id: 'pcp', nombre: 'Programación Concurrente y Paralela', semestre: 7, requisitos: ['progAv'] },
-  { id: 'redes', nombre: 'Redes de Computadoras', semestre: 7, requisitos: ['ed2'] },
-  { id: 'procSen', nombre: 'Procesamiento de Señales', semestre: 7, requisitos: ['senySis'] },
-
-  /* 7º Semestre (sem 8) */
-  { id: 'calidadSHS', nombre: 'Calidad de Software y Hardware-Software', semestre: 8, requisitos: ['ish'] },
-  { id: 'so', nombre: 'Sistemas Operativos', semestre: 8, requisitos: ['pcp'] },
-  { id: 'embebidos', nombre: 'Sistemas Embebidos', semestre: 8, requisitos: ['ed3'] },
-  { id: 'ia', nombre: 'Inteligencia Artificial', semestre: 8, requisitos: ['ish'] },
-
-  /* 8º Semestre (sem 9) */
-  { id: 'segInf', nombre: 'Seguridad Informática', semestre: 9, requisitos: ['calidadSHS'] },
-  { id: 'sistDist', nombre: 'Sistemas Distribuidos', semestre: 9, requisitos: ['redes','so'] },
-  { id: 'arqComp', nombre: 'Arquitectura de Computadoras', semestre: 9, requisitos: ['so'] },
-  { id: 'sc2', nombre: 'Sistemas de Control II', semestre: 9, requisitos: ['sc1'] },
-
-  /* 9º Semestre (sem 10) */
-  { id: 'ciberfis', nombre: 'Sistemas Ciberfísicos', semestre: 10, requisitos: ['sc2'] },
-  { id: 'sistInfo', nombre: 'Sistemas Informáticos', semestre: 10, requisitos: ['segInf'] },
-  { id: 'sel1', nombre: 'Selectiva 1', semestre: 10, requisitos: [] },
-  { id: 'sel2', nombre: 'Selectiva 2', semestre: 10, requisitos: [] },
-
-  /* 10º Semestre (sem 11) */
-  { id: 'ecoLegal', nombre: 'Ingeniería Económica y Legal', semestre: 11, requisitos: ['ish'] },
-  { id: 'higiene', nombre: 'Higiene y Seguridad', semestre: 11, requisitos: ['calidadSHS'] },
-  /* Práctica: conserva requisito por porcentaje (ahora se calcula con PROMOCIONADAS sólo) */
-  { id: 'practica', nombre: 'Práctica Profesional Integradora', semestre: 11, requisitos: [], requierePorcentaje: 85 }
-];
-
-/* ----------------------- STORAGE helpers ----------------------- */
-const STORAGE_KEY = 'estadosMaterias_v2';
-
-function getEstados(){
-  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-  catch{ return {}; }
-}
-function setEstados(obj){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-}
-
-/* ----------------------- CELDAS (3x4) ----------------------- */
-const labels = [
-  "Ingreso","1º Semestre","2º Semestre","3º Semestre",
-  "4º Semestre","5º Semestre","6º Semestre","7º Semestre",
-  "8º Semestre","9º Semestre","10º Semestre"
-];
-
-const gridWrap = document.getElementById('gridWrap');
-
-/* Creamos 12 celdas (última = estadisticas) */
-for(let i=0;i<12;i++){
-  const cell = document.createElement('section');
-  cell.className = 'cell';
-  cell.dataset.cell = i;
-  if(i < labels.length){
-    cell.innerHTML = `<h2>${labels[i]}</h2><div class="subjects" data-sem="${i+1}"></div>`;
-  } else {
-    // panel de estadisticas en la última celda
-    cell.innerHTML = `<h2>Panel de estadísticas</h2>
-      <div class="stats" id="panelStats">
-        <div class="stat-row">
-          <div class="stat-card"><strong id="countProm">0</strong><div class="stat-label">Promocionadas</div></div>
-          <div class="stat-card"><strong id="countReg">0</strong><div class="stat-label">Regulares</div></div>
-        </div>
-        <div class="stat-row">
-          <div class="stat-card"><strong id="countLib">0</strong><div class="stat-label">Libres</div></div>
-          <div class="stat-card"><strong id="countCur">0</strong><div class="stat-label">En curso</div></div>
-        </div>
-
-        <div class="progress-wrap">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div class="small">Progreso de la carrera</div>
-            <div class="small" id="pctText">0,00%</div>
-          </div>
-          <div class="progress" aria-hidden="true" style="margin-top:8px;">
-            <div class="fill" id="progressFill" style="width:0%"></div>
-          </div>
-          <div class="progress-caption">
-            <div class="small" id="captionLeft">0 materias promocionadas</div>
-            <div class="small" id="totalMateriasText"></div>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
-          <button class="btn" id="btn-reset-panel" title="Borrar todos los estados">Resetear estados</button>
-          <div class="small center">Cambios guardados automáticamente</div>
-        </div>
-      </div>`;
+function esc(s){return String(s).replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]));}
+function kindLabel(q){return q.kind==='choice'?'Opción única':q.kind==='multi'?'Múltiples respuestas':q.kind==='numeric'?'Numérica':q.kind==='numericChoice'?'Numérica + clasificación':q.kind==='stage'?'Respuesta adaptada':''}
+function answerText(q){
+  if(q.kind==='choice'||q.kind==='multi') return q.correct.map(i=>q.options[i]).join(' • ');
+  if(q.kind==='numeric'||q.kind==='numericChoice'){
+    let a=q.fields.map(f=>f.answer).join(' • ');
+    if(q.kind==='numericChoice') a += ' • '+q.choiceOptions[q.choiceCorrect];
+    return a;
   }
-  gridWrap.appendChild(cell);
+  return q.choiceOptions && q.choiceOptions.length ? q.choiceOptions[q.choiceCorrect] : 'Etapa II';
 }
-
-/* ----------------------- RENDER MATERIAS EN SU SEMESTRE ----------------------- */
-function placeSubjects(){
-  document.querySelectorAll('.subjects').forEach(s => s.innerHTML = '');
-  materias.forEach(m => {
-    const container = document.querySelector(`.subjects[data-sem='${m.semestre}']`);
-    if(!container) return;
-    const d = document.createElement('div');
-    d.className = 'subject';
-    d.textContent = m.nombre;
-    d.dataset.id = m.id;
-    container.appendChild(d);
-  });
+function populateStart(){
+  el('topicFilter').innerHTML=TOPICS.map((t,i)=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  el('topicCounts').innerHTML=TOPICS.slice(1).map(t=>`<div class="count"><strong>${QUESTIONS.filter(q=>q.topic===t).length}</strong><span>${esc(t)}</span></div>`).join('')+
+    `<div class="count"><strong>${QUESTIONS.length}</strong><span>Todos los temas</span></div>`;
 }
-
-/* ----------------------- LÓGICA: porcentajes y bloqueos ----------------------- */
-/* porcentaje de materias PROMOCIONADAS (solo promocionadas cuentan para la barra y para requisitos que usen porcentaje) */
-function porcentajePromocionadas(){
-  const estados = getEstados();
-  const total = materias.filter(m => m.id !== 'practica').length;
-  const promocionadas = Object.values(estados).filter(e => e === 'promocion').length;
-  return (promocionadas / total) * 100;
+function start(){
+  const t=el('topicFilter').value; sessionQuestions=QUESTIONS.filter(q=>t==='Todos los temas'||q.topic===t); index=0; score=0; answered=false; results=[];
+  el('startScreen').classList.add('hidden');el('summaryScreen').classList.add('hidden');el('practiceScreen').classList.remove('hidden');
+  renderQuestion();
 }
-
-function updateUI(){
-  const estados = getEstados();
-  // limpiar clases y aplicar
-  document.querySelectorAll('.subject').forEach(el => {
-    const id = el.dataset.id;
-    el.className = 'subject'; // resetea
-    const mat = materias.find(x=>x.id===id);
-    const estado = estados[id];
-    let bloqueada = false;
-
-    if(mat.requierePorcentaje){
-      // ahora se evalúa con porcentaje de PROMOCIONADAS
-      if(porcentajePromocionadas() < mat.requierePorcentaje) bloqueada = true;
-    } else if(mat.requiereAprobadas){
-      // si el materia exige N aprobadas (promoción o regular)
-      const aprobadasCount = Object.values(estados).filter(e => e === 'promocion' || e === 'regular').length;
-      if(aprobadasCount < mat.requiereAprobadas) bloqueada = true;
-    } else {
-      // si tiene requisitos, verifica si están aprobados (promocion o regular)
-      const faltan = mat.requisitos.filter(r => {
-        const est = estados[r];
-        return !(est === 'promocion' || est === 'regular');
-      });
-      if(faltan.length > 0) bloqueada = true;
+function renderQuestion(){
+  const q=sessionQuestions[index]; answered=false;
+  el('progressText').textContent=`Pregunta ${index+1} de ${sessionQuestions.length}`;
+  el('scoreLive').textContent=`Correctas: ${score}`;
+  el('progressBar').style.width=`${((index)/sessionQuestions.length)*100}%`;
+  el('qTopic').textContent=q.topic; el('qKind').textContent=kindLabel(q); el('qSource').textContent=`Fuente: ${q.source}`;
+  el('qText').textContent=q.text; el('qVisual').innerHTML=q.visual||''; el('feedbackArea').innerHTML=''; el('nextBtn').classList.add('hidden'); el('checkBtn').classList.remove('hidden');
+  const a=el('answerArea'); a.innerHTML='';
+  if(q.kind==='choice'||q.kind==='multi'){
+    const multiple=q.kind==='multi';
+    a.innerHTML=`<div class="option-list">${q.options.map((op,i)=>`<label class="option"><input type="${multiple?'checkbox':'radio'}" name="opt" value="${i}"><span>${String.fromCharCode(97+i)}) ${esc(op)}</span></label>`).join('')}</div>`;
+  } else if(q.kind==='numeric'||q.kind==='numericChoice'){
+    a.innerHTML=`<div class="answer-grid">${q.fields.map((f,i)=>`<div class="num-field"><label for="num-${i}">${esc(f.label)}</label><input id="num-${i}" type="text" inputmode="decimal" placeholder="${esc(f.placeholder||'')}"></div>`).join('')}</div>`+
+      (q.kind==='numericChoice'?`<div class="option-list">${q.choiceOptions.map((op,i)=>`<label class="option"><input type="radio" name="choice" value="${i}"><span>${String.fromCharCode(97+i)}) ${esc(op)}</span></label>`).join('')}</div>`:'');
+  } else if(q.kind==='stage'){
+    const opts=q.choiceOptions&&q.choiceOptions.length?q.choiceOptions:['Etapa I','Etapa II','Etapa III'];
+    a.innerHTML=`<div class="option-list">${opts.map((op,i)=>`<label class="option"><input type="radio" name="stage" value="${i}"><span>${String.fromCharCode(97+i)}) ${esc(op)}</span></label>`).join('')}</div>`;
+  }
+  if(q.note){a.insertAdjacentHTML('beforeend',`<div class="note">${esc(q.note)}</div>`)}
+}
+function parseNumber(v){
+  if(v==null)return NaN;
+  let s=String(v).trim().replace(/\s/g,'');
+  if(!s)return NaN;
+  const hasComma=s.includes(','); const hasDot=s.includes('.');
+  if(hasComma&&hasDot){
+    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',', '.');
+    else s=s.replace(/,/g,'');
+  } else if(hasComma) s=s.replace(',', '.');
+  return Number(s);
+}
+function check(){
+  if(answered)return; const q=sessionQuestions[index]; let ok=false, selected=[];
+  if(q.kind==='choice'||q.kind==='multi'){
+    selected=[...document.querySelectorAll('input[name="opt"]:checked')].map(x=>Number(x.value)).sort((a,b)=>a-b);
+    const corr=[...q.correct].sort((a,b)=>a-b); ok=selected.length===corr.length&&selected.every((v,i)=>v===corr[i]);
+  } else if(q.kind==='numeric'||q.kind==='numericChoice'){
+    const nums=q.fields.map((_,i)=>parseNumber(el(`num-${i}`).value));
+    ok=nums.every((v,i)=>Number.isFinite(v)&&Math.abs(v-q.fields[i].answer)<=q.fields[i].tol);
+    if(q.kind==='numericChoice'){
+      const c=document.querySelector('input[name="choice"]:checked'); ok=ok&&!!c&&Number(c.value)===q.choiceCorrect;
     }
-
-    if(bloqueada && !estado) el.classList.add('locked');
-    if(estado) el.classList.add(estado);
-  });
-
-  // actualizar stats
-  updateStatsUI();
-}
-
-/* ----------------------- MENÚ FLOTANTE PARA ASIGNAR ESTADO ----------------------- */
-const menu = document.getElementById('menu');
-
-function openMenuFor(element, clientX, clientY){
-  const id = element.dataset.id;
-  menu.style.display = 'block';
-  menu.innerHTML = `
-    <div class="menu" style="background:transparent; padding:0;">
-      <div style="background:var(--card); border-radius:8px; padding:6px; min-width:160px; box-shadow:var(--shadow);">
-        <div data-estado="promocion" class="menu-item btn" style="display:block; width:100%; margin-bottom:6px; text-align:left;">Promoción</div>
-        <div data-estado="regular" class="menu-item btn" style="display:block; width:100%; margin-bottom:6px; text-align:left;">Regular</div>
-        <div data-estado="libre" class="menu-item btn" style="display:block; width:100%; margin-bottom:6px; text-align:left;">Libre</div>
-        <div data-estado="curso" class="menu-item btn" style="display:block; width:100%; margin-bottom:6px; text-align:left;">En curso</div>
-        <div data-estado="ninguno" class="menu-item btn" style="display:block; width:100%; text-align:left;">Quitar estado</div>
-      </div>
-    </div>
-  `;
-  const pad = 8;
-  const mw = 220;
-  let left = clientX;
-  let top = clientY;
-  if(left + mw > window.innerWidth - pad) left = window.innerWidth - mw - pad;
-  if(top + 220 > window.innerHeight - pad) top = window.innerHeight - 220 - pad;
-  menu.style.left = left + 'px';
-  menu.style.top = top + 'px';
-
-  menu.querySelectorAll('.menu-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const estado = item.dataset.estado;
-      const estados = getEstados();
-      if(estado === 'ninguno') delete estados[id];
-      else estados[id] = estado;
-      setEstados(estados);
-      closeMenu();
-      updateUI();
-    });
-  });
-
-  setTimeout(()=>{ window.addEventListener('click', outClick); }, 0);
-
-  function outClick(ev){
-    if(!menu.contains(ev.target) && ev.target !== element){
-      closeMenu();
-    }
+  } else if(q.kind==='stage'){
+    const c=document.querySelector('input[name="stage"]:checked'); ok=!!c && Number(c.value)===(q.choiceCorrect ?? 1);
   }
-  function onEsc(e){ if(e.key === 'Escape') closeMenu(); }
-  window.addEventListener('keydown', onEsc);
-
-  function closeMenu(){
-    menu.style.display = 'none';
-    menu.innerHTML = '';
-    window.removeEventListener('click', outClick);
-    window.removeEventListener('keydown', onEsc);
-  }
+  answered=true; if(ok)score++; results.push({q,ok});
+  const fb=el('feedbackArea'); fb.innerHTML=`<div class="feedback ${ok?'good':'bad'}"><strong>${ok?'✓ Correcta':'✕ Incorrecta'}</strong><div class="explain">${esc(q.explanation||'')}</div><div class="correct-answer"><b>Respuesta correcta:</b> ${esc(answerText(q))}</div></div>`;
+  el('checkBtn').classList.add('hidden'); el('nextBtn').classList.remove('hidden');
+  el('scoreLive').textContent=`Correctas: ${score}`; el('progressBar').style.width=`${((index+1)/sessionQuestions.length)*100}%`;
 }
-
-/* ----------------------- EVENTOS SOBRE CADA MATERIA ----------------------- */
-function attachEventsToSubjects(){
-  document.querySelectorAll('.subject').forEach(el => {
-    el.onclick = (e) => {
-      const id = el.dataset.id;
-      const estados = getEstados();
-      if(el.classList.contains('locked') && !estados[id]) return;
-      openMenuFor(el, e.clientX + 4, e.clientY + 4);
-    };
-  });
+function next(){
+  if(!answered)return; if(index<sessionQuestions.length-1){index++;renderQuestion();}else finish();
 }
-
-/* ----------------------- ESTADÍSTICAS Y PROGRESO ----------------------- */
-function updateStatsUI(){
-  const estados = getEstados();
-  const counts = { promocion:0, regular:0, libre:0, curso:0 };
-  Object.values(estados).forEach(v => {
-    if(counts[v] !== undefined) counts[v]++;
-  });
-
-  // total materias a considerar (excluimos práctica)
-  const total = materias.filter(m => m.id !== 'practica').length;
-  const promo = counts.promocion; // SOLO promocionadas suman al progreso
-  const pct = (promo / total) * 100;
-
-  // actualizar DOM
-  document.getElementById('countProm').textContent = counts.promocion;
-  document.getElementById('countReg').textContent = counts.regular;
-  document.getElementById('countLib').textContent = counts.libre;
-  document.getElementById('countCur').textContent = counts.curso;
-
-  const pctText = document.getElementById('pctText');
-  const fill = document.getElementById('progressFill');
-  const totalText = document.getElementById('totalMateriasText');
-
-  // Dos decimales y coma como separador
-  pctText.textContent = pct.toFixed(2).replace('.', ',') + '%';
-  fill.style.width = Math.min(pct,100) + '%';
-
-  const captionLeft = document.getElementById('captionLeft');
-  if(captionLeft) captionLeft.textContent = `${promo} materias promocionadas`;
-  if(totalText) totalText.textContent = `${total} materias totales`;
-
-  // Accesibilidad
-  fill.setAttribute('aria-valuenow', pct.toFixed(2));
-  fill.setAttribute('aria-valuemin', 0);
-  fill.setAttribute('aria-valuemax', 100);
+function finish(){
+  el('practiceScreen').classList.add('hidden');el('summaryScreen').classList.remove('hidden');
+  const total=sessionQuestions.length, pct=Math.round((score/total)*1000)/10;
+  el('finalScore').textContent=`${pct}/100`;el('summaryLine').textContent=`${score} correctas de ${total} preguntas`;
+  el('okCount').textContent=score;el('badCount').textContent=total-score;
+  el('reviewList').innerHTML=results.map((r,i)=>`<div class="review-item ${r.ok?'good':'bad'}"><strong>${i+1}. ${esc(r.q.topic)}</strong><div>${esc(r.q.text)}</div><div class="correct-answer"><b>Correcta:</b> ${esc(answerText(r.q))}</div></div>`).join('');
 }
-
-/* ----------------------- BOTONES: RESET ----------------------- */
-document.getElementById('btn-reset').addEventListener('click', () => {
-  if(!confirm('¿Querés reiniciar todos los estados? Esta acción no se puede deshacer.')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  updateUI();
-});
-
-document.getElementById('btn-reset-panel').addEventListener('click', () => {
-  if(!confirm('¿Borrar todos los estados?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  updateUI();
-});
-
-/* ----------------------- INICIALIZACIÓN ----------------------- */
-placeSubjects();
-attachEventsToSubjects();
-updateUI();
-
-/* Cuando se actualiza localStorage desde otra pestaña, refrescar UI */
-window.addEventListener('storage', (e)=>{
-  if(e.key === STORAGE_KEY) updateUI();
-});
-
-/* Si se crean nuevas materias dinámicamente, esta función puede re-atachear eventos */
-function refreshAll(){
-  placeSubjects();
-  attachEventsToSubjects();
-  updateUI();
-}
+function quit(){el('practiceScreen').classList.add('hidden');el('startScreen').classList.remove('hidden');}
+function restart(){el('summaryScreen').classList.add('hidden');el('startScreen').classList.remove('hidden');}
+el('startBtn').addEventListener('click',start);el('checkBtn').addEventListener('click',check);el('nextBtn').addEventListener('click',next);el('quitBtn').addEventListener('click',quit);el('restartBtn').addEventListener('click',restart);populateStart();
 </script>
 </body>
 </html>
